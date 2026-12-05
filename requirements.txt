@@ -1,0 +1,8 @@
+boto3==1.37.38
+numpy==2.2.5
+pandas==2.2.3
+scikit-learn==1.6.1
+python-dotenv==1.1.0
+jupyterlab==4.4.2
+ipykernel==6.29.5
+nbclient==0.10.2
