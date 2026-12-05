@@ -13,11 +13,11 @@
 
 ## Основные файлы
 
-- `01_training.ipynb`, `02_pipeline.ipynb` - обучение, Pipeline, сохранение и загрузка.
-- `airbnb_common.py`, `train.py` - сборка модели и скрипт обучения.
-- `app.py`, `request.json` - FastAPI и пример запроса.
-- `Dockerfile.train`, `Dockerfile.api`, `compose.yaml` - запуск контейнеров.
-- `requirements*.txt`, `.env.example` - зависимости и шаблон настроек.
+- `notebooks/` - ноутбуки обучения и проверки Pipeline.
+- `src/` - сборка модели, скрипт обучения и FastAPI.
+- `docker/` - Dockerfile для обучения и API.
+- `requirements/`, `requirements.txt` - зависимости.
+- `compose.yaml`, `request.json`, `.env.example` - запуск, пример запроса и настройки.
 
 ## Настройка
 
@@ -103,7 +103,7 @@ jupyter lab
 Отдельный запуск обучения:
 
 ```bash
-python train.py --output-dir artifacts
+python -m src.train --output-dir artifacts
 ```
 
 Скрипт сохраняет `artifacts/model.pkl` и `artifacts/metrics.json`.

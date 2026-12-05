@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import GroupShuffleSplit
 
-from airbnb_common import FEATURES, RANDOM_STATE, build_pipeline
+from src.airbnb_common import FEATURES, RANDOM_STATE, build_pipeline
 
 
 def read_s3_csv():
@@ -84,7 +84,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
     args = parser.parse_args()
 
-    load_dotenv(Path(__file__).resolve().parent / ".env")
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
     raw_data = read_s3_csv()
     data = prepare_data(raw_data)

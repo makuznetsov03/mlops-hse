@@ -1,4 +1,4 @@
--r requirements-api.txt
+-r requirements/api.txt
 jupyterlab==4.4.2
 ipykernel==6.29.5
 nbclient==0.10.2

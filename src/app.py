@@ -7,10 +7,10 @@ import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-from airbnb_common import FEATURES
+from src.airbnb_common import FEATURES
 
 
-MODEL_PATH = Path(os.getenv("MODEL_PATH", str(Path(__file__).with_name("model.pkl"))))
+MODEL_PATH = Path(os.getenv("MODEL_PATH", str(Path(__file__).resolve().parents[1] / "model.pkl")))
 MODEL_VERSION = "airbnb-rf-v1"
 
 
