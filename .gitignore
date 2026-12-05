@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project secrets; keep templates without real credentials
+.env.*
+!.env.example
+!.env.*.example
+secretkeys.py
+.aws/
+
+# Local datasets and generated artifacts
+/data/
+/artifacts/
+/models/
+/outputs/
+*.pkl
+*.pickle
+*.joblib
+
+# Local MLflow state
+/mlruns/
+/mlartifacts/
+*.db
+*.db-shm
+*.db-wal
+
+# Local temporary and macOS files
+.DS_Store
+/tmp/
+*.tmp
