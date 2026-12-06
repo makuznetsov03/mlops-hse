@@ -23,7 +23,13 @@ services:
       train:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - >-
+          from urllib.request import urlopen;
+          urlopen('http://127.0.0.1:8000/health', timeout=5)
       interval: 5s
       timeout: 5s
       retries: 12
