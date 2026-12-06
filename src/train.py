@@ -10,7 +10,6 @@ import pandas as pd
 from botocore.config import Config
 from dotenv import load_dotenv
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
-from sklearn.model_selection import GroupShuffleSplit
 
 from src.airbnb_common import FEATURES, RANDOM_STATE, build_pipeline
 
@@ -59,24 +58,31 @@ def prepare_data(data):
 
 
 def split_data(data):
-    X = data[FEATURES].copy()
-    y = data["price"].copy()
-    groups = data["listing_id"]
+    train = data.loc[data["snapshot_date"] == pd.Timestamp("2026-03-21")]
+    validation = data.loc[data["snapshot_date"] == pd.Timestamp("2026-06-19")]
+    test = data.loc[data["snapshot_date"] == pd.Timestamp("2026-09-17")]
 
-    splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=RANDOM_STATE)
-    train_index, test_index = next(splitter.split(X, y, groups=groups))
-
-    train_ids = set(groups.iloc[train_index])
-    test_ids = set(groups.iloc[test_index])
-    if not train_ids.isdisjoint(test_ids):
-        raise ValueError("Объекты жилья пересекаются между train и test")
+    if train.empty or validation.empty or test.empty:
+        raise ValueError("Нужны непустые снимки за март, июнь и сентябрь 2026 года")
+    if len(train) + len(validation) + len(test) != len(data):
+        raise ValueError("В CSV есть неожиданные даты снимков")
 
     return (
-        X.iloc[train_index].copy(),
-        X.iloc[test_index].copy(),
-        y.iloc[train_index].copy(),
-        y.iloc[test_index].copy(),
+        train[FEATURES].copy(),
+        validation[FEATURES].copy(),
+        test[FEATURES].copy(),
+        train["price"].copy(),
+        validation["price"].copy(),
+        test["price"].copy(),
     )
+
+
+def calculate_metrics(actual, predicted):
+    return {
+        "mae": float(mean_absolute_error(actual, predicted)),
+        "rmse": float(root_mean_squared_error(actual, predicted)),
+        "r2": float(r2_score(actual, predicted)),
+    }
 
 
 def main():
@@ -88,23 +94,28 @@ def main():
 
     raw_data = read_s3_csv()
     data = prepare_data(raw_data)
-    X_train, X_test, y_train, y_test = split_data(data)
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(data)
 
     pipeline = build_pipeline()
     pipeline.fit(X_train, y_train)
+    validation_predictions = pipeline.predict(X_val)
     predictions = pipeline.predict(X_test)
 
-    if len(predictions) != len(y_test) or not np.isfinite(predictions).all():
-        raise ValueError("Модель вернула некорректные предсказания")
+    for actual, predicted in [(y_val, validation_predictions), (y_test, predictions)]:
+        if len(predicted) != len(actual) or not np.isfinite(predicted).all():
+            raise ValueError("Модель вернула некорректные предсказания")
 
     report = {
-        "mae": float(mean_absolute_error(y_test, predictions)),
-        "rmse": float(root_mean_squared_error(y_test, predictions)),
-        "r2": float(r2_score(y_test, predictions)),
+        "validation": calculate_metrics(y_val, validation_predictions),
+        "test": calculate_metrics(y_test, predictions),
         "source_rows": len(raw_data),
         "duplicates_removed": len(raw_data) - len(data),
         "train_rows": len(X_train),
+        "validation_rows": len(X_val),
         "test_rows": len(X_test),
+        "train_date": "2026-03-21",
+        "validation_date": "2026-06-19",
+        "test_date": "2026-09-17",
         "random_state": RANDOM_STATE,
     }
 
