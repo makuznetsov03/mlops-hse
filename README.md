@@ -14,9 +14,12 @@
 
 ## Основные файлы
 
-- `notebooks/` - ноутбуки обучения и проверки Pipeline.
+- `notebooks/` - обучение, проверка Pipeline и сравнение запусков в MLflow.
 - `src/` - сборка модели, скрипт обучения и FastAPI.
 - `docker/` - Dockerfile для обучения и API.
+- `tests/` - тесты данных, Pipeline и API.
+- `.github/workflows/tests.yml` - запуск тестов при push и в PR.
+- `streamlit_app.py` - дашборд для сравнения прогнозов.
 - `requirements/`, `requirements.txt` - зависимости.
 - `compose.yaml`, `request.json`, `.env.example` - запуск, пример запроса и настройки.
 
@@ -87,7 +90,7 @@ docker compose down
 
 ## Локальный запуск
 
-Для ноутбуков и Python-скрипта используется Python 3.12:
+Для локального запуска используется Python 3.12:
 
 ```bash
 python3.12 -m venv "$HOME/.venvs/mlops-hse"
@@ -102,6 +105,8 @@ jupyter lab
 чтобы избежать ограничения `venv` на пути с двоеточием.
 
 Ноутбук `notebooks/02_pipeline.ipynb` сохраняет `model.pkl` в корне проекта.
+Ноутбук `notebooks/03_mlflow.ipynb` сравнивает два запуска. MLflow хранит их
+метрики и модели локально в `artifacts/mlflow/`.
 
 Отдельный запуск обучения:
 
@@ -115,3 +120,17 @@ python -m src.train --output-dir artifacts
 MAE модели на validation составляет около 86,3, на test - 79,2.
 У медианного прогноза MAE на test составляет около 145,5.
 Подробные результаты находятся в ноутбуках и `metrics.json`.
+
+Запуск тестов без S3 и Docker:
+
+```bash
+python -m pytest -q
+```
+
+Запуск дашборда:
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
+Загрузите два CSV с колонкой `predicted_price` или включите демоданные.
